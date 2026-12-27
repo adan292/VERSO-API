@@ -6,12 +6,13 @@ const crypto = require('crypto');
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: false
+}));
 app.use(cors());
 app.use(express.json({ limit: '10kb' }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 
-// Base de datos temporal en memoria
 const keys = new Map();
 const versos = [
   { id: 1, verso: 'El viento pasa y deja su nombre en la arena.', autor: 'Anonimo' },
@@ -34,9 +35,43 @@ function auth(req, res, next) {
   next();
 }
 
-// Rutas publicas
 app.get('/', (req, res) => {
-  res.json({ api: 'verso-api', version: '1.0.0', docs: '/docs', health: '/health' });
+  res.send(`
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>verso-api</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: Georgia, serif; }
+  body { background:#0f0e17; color:#fffffe; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card { max-width:640px; width:100%; text-align:center; }
+  .badge { display:inline-block; border:1px solid #a7a9be; color:#a7a9be; padding:6px 14px; border-radius:999px; font-size:13px; letter-spacing:2px; margin-bottom:24px; }
+  h1 { font-size:56px; font-weight:normal; margin-bottom:16px; }
+  h1 span { color:#ff8906; }
+  p { color:#a7a9be; font-size:18px; line-height:1.6; margin-bottom:32px; font-style:italic; }
+  .buttons { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  a { text-decoration:none; padding:14px 28px; border-radius:12px; font-size:16px; }
+  .primary { background:#ff8906; color:#0f0e17; font-weight:bold; }
+  .secondary { border:1px solid #a7a9be; color:#fffffe; }
+  .status { margin-top:40px; color:#2cb67d; font-size:14px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">API v1.0.0</div>
+    <h1>verso<span>-api</span></h1>
+    <p>"El viento pasa y deja su nombre en la arena."</p>
+    <div class="buttons">
+      <a class="primary" href="/docs">Ver documentacion</a>
+      <a class="secondary" href="/health">Estado de la API</a>
+    </div>
+    <div class="status">&#9679; Servicio en linea</div>
+  </div>
+</body>
+</html>
+  `);
 });
 
 app.get('/health', (req, res) => {
@@ -57,7 +92,6 @@ app.get('/docs', (req, res) => {
   });
 });
 
-// Crear API Key personalizada
 app.post('/v1/keys', (req, res) => {
   const { name = 'mi-app', scopes = ['read'] } = req.body || {};
   const apiKey = 'verso_live_' + crypto.randomBytes(24).toString('hex');
@@ -78,7 +112,6 @@ app.post('/v1/keys', (req, res) => {
   });
 });
 
-// Rutas protegidas
 app.get('/v1/versos', auth, (req, res) => {
   res.json({ data: versos });
 });
