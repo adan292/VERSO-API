@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VERSO-API</title>
+<style>
+body{background:#05010a;color:#e9d5ff;font-family:serif;text-align:center;margin:0}
+.logo{width:220px;height:220px;border-radius:50%;border:3px solid #a855f7;box-shadow:0 0 40px #7e22ce;margin-top:40px}
+h1{font-size:50px;letter-spacing:4px;text-shadow:0 0 20px #a855f7}
+.card{background:#120424;border:1px solid #7e22ce;border-radius:16px;padding:20px;margin:20px auto;max-width:500px}
+input,button{width:90%;padding:12px;margin:8px;border-radius:10px;border:1px solid #7e22ce;background:#1e073d;color:white}
+button{background:linear-gradient(90deg,#7e22ce,#a855f7);cursor:pointer;font-weight:bold}
+a{color:#c084fc}
+.dev{display:flex;justify-content:space-around}
+</style></head>
+<body>
+<img src="/logo.jpg" class="logo">
+<h1>VERSO-API</h1>
+<p>La API gótica definitiva para bots de WhatsApp</p>
+
+<div class="card">
+<h2>🔐 Inicio de Sesión</h2>
+<input id="user" placeholder="Usuario">
+<input id="pass" type="password" placeholder="Contraseña">
+<button onclick="login()">Entrar</button>
+<button onclick="register()">Registrarse</button>
+<p id="msg"></p>
+</div>
+
+<div class="card">
+<h2>📚 Endpoints</h2>
+<p><a href="/api/status">/api/status</a></p>
+<p><a href="/api/developers">/api/developers</a></p>
+<p>/api/anime/random?apikey=verso-key-2027</p>
+<p>/api/ai/chat?q=hola&apikey=verso-key-2027</p>
+<p>/api/downloader/tiktok?url=...&apikey=verso-key-2027</p>
+</div>
+
+<div class="card">
+<h2>👑 Desarrolladores</h2>
+<div class="dev"><div><h3>Adán</h3><p>Founder</p></div><div><h3>DuarteXV</h3><p>Backend</p></div><div><h3>axelix09</h3><p>Designer</p></div></div>
+</div>
+
+<script>
+async function login(){
+ const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.value,password:pass.value})});
+ const d=await r.json(); msg.innerText=d.status?'Bienvenido '+d.user.username:d.error;
+ if(d.token) localStorage.setItem('token',d.token);
+}
+async function register(){
+ const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:user.value,password:pass.value})});
+ const d=await r.json(); msg.innerText=d.message||d.error;
+}
+</script>
+</body></html>
